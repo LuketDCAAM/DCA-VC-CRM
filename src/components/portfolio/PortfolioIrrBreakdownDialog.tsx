@@ -43,7 +43,7 @@ export function PortfolioIrrBreakdownDialog({ open, onOpenChange, breakdown, asO
                 <TableHead>Company</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Invested</TableHead>
-                <TableHead className="text-right">FMV</TableHead>
+                <TableHead className="text-right">{mode === 'realized' ? 'FMV (excluded)' : 'FMV'}</TableHead>
                 <TableHead className="text-right">Realized</TableHead>
                 <TableHead className="text-right">IRR</TableHead>
                 <TableHead className="text-right">Flows from</TableHead>
@@ -72,7 +72,7 @@ export function PortfolioIrrBreakdownDialog({ open, onOpenChange, breakdown, asO
                     <TableCell className="text-right tabular-nums">{formatMoney(r.fmv)}</TableCell>
                     <TableCell className="text-right tabular-nums">{formatMoney(r.realized)}</TableCell>
                     <TableCell className="text-right tabular-nums font-semibold">
-                      {formatPercent(r.irr, 'no flows')}
+                      {formatPercent(mode === 'realized' ? r.realizedIrr : r.irr, 'Not calculable')}
                     </TableCell>
                     <TableCell className="text-right text-xs text-muted-foreground">
                       {r.source === 'cash_flows' ? 'cash-flow rows' : 'investment dates'}
@@ -94,6 +94,7 @@ export function PortfolioIrrBreakdownDialog({ open, onOpenChange, breakdown, asO
                               },
                               r.baseFlows,
                               asOf,
+                              mode,
                             )}
                           />
                           {onOpenCompany && (

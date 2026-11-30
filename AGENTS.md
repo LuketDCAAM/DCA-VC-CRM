@@ -8,3 +8,4 @@
 - Bulk Outlook outreach uses the existing per-draft push sequentially and shares eligibility logic in the outreach library, so partial failures can be retried without re-pushing synced drafts.
 - Deal-first investor matching reuses outreach_batches with kind='deal_match' (scoring in lib/outreach/matching.ts); marking a batch item sent links deal_investors and bumps investor cadence, so history and rhythm stay in one place.
 - Share prices (investments.price_per_share, current_valuations.last_round_price_per_share, portco_funding_rounds.price_per_share) stay in cents but must keep 4 decimal places of dollars, so always convert them with src/lib/portfolio/pricePerShare.ts helpers instead of the whole-cent money rounding, which would drop the 3rd and 4th decimals.
+- IRR breakdowns must use mode-specific company returns and ledgers: realized excludes terminal FMV, while gross retains it, so drilldowns match their headline calculation.

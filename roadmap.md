@@ -1,5 +1,10 @@
 # Roadmap
 
+## Realized IRR breakdown
+- [x] Separate cash-only realized company returns from gross returns and exclude marked value from realized ledgers.
+- [x] Run IRR regressions (10 passed) and verify preview compilation (build OK).
+- [ ] Verify the corrected breakdown with live signed-in records — external unmanaged Supabase prevents authenticated testing here.
+
 ## Click names to open details
 - [x] Make company and contact names open details across record lists/cards and remove eye controls.
 - [x] Check preview compilation, sample-record click/keyboard interactions and existing regressions (17 passed).

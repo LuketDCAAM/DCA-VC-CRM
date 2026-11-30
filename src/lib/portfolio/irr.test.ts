@@ -126,3 +126,25 @@ test('partial exit counts in realized with cash only, and keeps FMV in gross', (
   expect(r.realized!).toBeCloseTo(0.2247, 3);
   expect(r.total!).toBeGreaterThan(r.realized!);
 });
+
+test('realized company return excludes the remaining marked value', () => {
+  const p: IrrCompanyInput = {
+    companyId: 'partial', companyName: 'Partial', status: 'Partial Exit',
+    currentFmv: 1000, investments: [], invested: 100, realized: 150,
+  };
+  const cashFlows = [{ date: '2020-01-01', amount: -100 }, { date: '2022-01-01', amount: 150 }];
+  const result = computeIrrBreakdown([p], new Map([[p.companyId, cashFlows]]), '2024-01-01');
+  expect(result.rows[0].realizedIrr).toBeCloseTo(0.2247, 3);
+  expect(result.rows[0].realizedIrr).toBe(result.realized);
+  expect(result.rows[0].irr).toBeGreaterThan(0.2247);
+});
+
+test('realized ledger excludes unsold value while gross ledger retains it', () => {
+  const p = { companyId: 'pyx', status: 'Partial Exit', currentFmv: 9300000, investments: [] };
+  const cashFlows = [{ date: '2020-08-10', amount: -4000000 }, { date: '2023-07-14', amount: 6952812 }];
+  const realized = buildCashFlowLedger(p, cashFlows, '2026-11-30', 'realized');
+  const gross = buildCashFlowLedger(p, cashFlows, '2026-11-30', 'gross');
+  expect(realized.some((entry) => entry.kind === 'terminal')).toBe(false);
+  expect(realized.at(-1)?.running).toBe(2952812);
+  expect(gross.find((entry) => entry.kind === 'terminal')?.amount).toBe(9300000);
+});

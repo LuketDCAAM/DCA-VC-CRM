@@ -77,12 +77,13 @@ export function buildCashFlowLedger(
   p: IrrPositionInput,
   cashFlows: DatedFlow[] | undefined,
   asOf: string,
+  mode: 'realized' | 'gross' = 'gross',
 ): LedgerEntry[] {
   const hasDatedFlows = !!cashFlows && cashFlows.length > 0;
   const rows: Array<Omit<LedgerEntry, 'included' | 'running'>> = [];
 
   if (hasDatedFlows) {
-    for (const f of cashFlows!) {
+    for (const f of cashFlows ?? []) {
       rows.push({
         date: f.date,
         label: f.flowType?.trim() || 'Cash flow',
@@ -107,7 +108,7 @@ export function buildCashFlowLedger(
   }
 
   const baseUpToDate = rows.filter((r) => r.date <= asOf);
-  if (!isExitedStatus(p.status) && p.currentFmv > 0 && baseUpToDate.length) {
+  if (mode === 'gross' && !isExitedStatus(p.status) && p.currentFmv > 0 && baseUpToDate.length) {
     rows.push({
       date: asOf,
       label: 'Current value (not received)',
@@ -137,6 +138,7 @@ export interface CompanyIrrRow {
   fmv: number;
   realized: number;
   irr: number | null;
+  realizedIrr: number | null;
   baseFlows: DatedFlow[];
   flows: DatedFlow[];
   source: 'cash_flows' | 'investments';
@@ -182,6 +184,7 @@ export function computeIrrBreakdown(
       fmv: p.currentFmv,
       realized: p.realized,
       irr: xirr(withTerminal),
+      realizedIrr: countsInRealized(p.status) ? xirr(flows) : null,
       baseFlows: flows,
       flows: withTerminal,
       source: hasDatedFlows ? 'cash_flows' : 'investments',
